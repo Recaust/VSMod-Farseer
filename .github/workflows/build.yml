@@ -14,12 +14,18 @@ jobs:
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
-
+          
       - name: Download Vintage Story 1.23.0-pre.4
         run: |
           mkdir -p vs
-          curl -L https://cdn.vintagestory.at/gamefiles/unstable/vs_client_linux-x64_1.23.0-pre.4.tar.gz | tar -xz -C vs
-          echo "VINTAGE_STORY=$PWD/vs" >> $GITHUB_ENV
+          URL=$(curl -fsSL https://api.vintagestory.at/unstable.json | jq -r '."1.23.0-pre.4".linux.urls.cdn')
+          echo "Downloading: $URL"
+          curl -fsSL "$URL" | tar -xz -C vs
+          if [ -d "$PWD/vs/vintagestory" ]; then
+            echo "VINTAGE_STORY=$PWD/vs/vintagestory" >> $GITHUB_ENV
+          else
+            echo "VINTAGE_STORY=$PWD/vs" >> $GITHUB_ENV
+          fi
 
       - name: Build Mod
         run: dotnet build -c Release
