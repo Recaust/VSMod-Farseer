@@ -14,6 +14,8 @@ public class FarRegionDB(ILogger logger) : SQLiteDBConnection(logger)
   {
     base.OnOpened();
 
+    CreateTablesIfNotExists(sqliteConn);
+
     getRegionCmd = sqliteConn.CreateCommand();
     getRegionCmd.CommandText = "SELECT heightmap FROM region WHERE position=@pos";
     getRegionCmd.Parameters.Add("@pos", SqliteType.Integer, 1);
