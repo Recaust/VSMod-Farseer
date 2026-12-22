@@ -28,7 +28,7 @@ public class FarRegionDB(ILogger logger) : SQLiteDBConnection(logger)
     insertRegionCmd.Prepare();
   }
 
-  protected override void CreateTablesIfNotExists(SqliteConnection sqliteConn)
+ private void CreateTablesIfNotExists(SqliteConnection sqliteConn)
   {
     using var cmd = sqliteConn.CreateCommand();
     cmd.CommandText = "CREATE TABLE IF NOT EXISTS region (position integer PRIMARY KEY, heightmap BLOB)";
