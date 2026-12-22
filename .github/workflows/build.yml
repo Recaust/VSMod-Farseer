@@ -18,7 +18,13 @@ jobs:
       - name: Download Vintage Story 1.23.0-pre.4
         run: |
           mkdir -p vs
-          URL=$(curl -fsSL https://api.vintagestory.at/unstable.json | jq -r '."1.23.0-pre.4".linux.urls.cdn')
+          JSON=$(curl -fsSL https://api.vintagestory.at/unstable.json)
+          URL=$(echo "$JSON" | jq -r '."1.23.0-pre.4" | (.linux // .linuxclient // .linuxserver) | (.urls.cdn // .urls.local)')
+          if [ -z "$URL" ] || [ "$URL" = "null" ]; then
+            echo "Available keys for 1.23.0-pre.4:"
+            echo "$JSON" | jq '."1.23.0-pre.4" | keys'
+            exit 1
+          fi
           echo "Downloading: $URL"
           curl -fsSL "$URL" | tar -xz -C vs
           if [ -d "$PWD/vs/vintagestory" ]; then
