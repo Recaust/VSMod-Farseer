@@ -18,11 +18,15 @@ jobs:
       - name: Download Vintage Story 1.23.0-pre.4
         run: |
           mkdir -p vs
-          URL=$(curl -fsSL "https://info.vintagestory.at/v1dot23" | grep -oE 'https://[^"]+server[^"]+1\.23\.0-pre\.4\.tar\.gz' | head -n 1)
+          URL=$(curl -fsSL "https://info.vintagestory.at/v1dot23" | grep -oE 'https://[^"]+client[^"]+1\.23\.0-pre\.4\.tar\.gz' | head -n 1)
           echo "Downloading: $URL"
           curl -fL "$URL" -o vs.tar.gz
           tar -xzf vs.tar.gz -C vs
-          ls -la vs/VintagestoryAPI.dll
+          if [ -d "$PWD/vs/vintagestory" ]; then
+            echo "VINTAGE_STORY=$PWD/vs/vintagestory" >> $GITHUB_ENV
+          else
+            echo "VINTAGE_STORY=$PWD/vs" >> $GITHUB_ENV
+          fi
           
       - name: Build Mod
         run: dotnet build -c Release
